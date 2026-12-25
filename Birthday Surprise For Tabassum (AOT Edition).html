@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Tabassum — Wings of Freedom</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel for AOT/Survey Corps display, Inter for body, Cormorant Garamond for letter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================
+           AOT SURVEY CORPS DESIGN TOKENS & THEME
+           ========================================== */
+        :root {
+            --bg-obsidian: #0a0b0d;
+            --bg-iron: #14161b;
+            --accent-crimson: #9e1b24;
+            --accent-crimson-bright: #d62839;
+            --accent-gold: #d4af37;
+            --parchment-bg: #1e1a16;
+            --parchment-text: #efe5d1;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 15%, #1d1216 0%, #0a0b0d 62%, #050507 100%);
+            color: #f3efe6;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .font-aot {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.08em;
+        }
+
+        .font-letter {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Subtle Wings of Freedom Watermark */
+        .wings-watermark {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0.045;
+            z-index: 0;
+        }
+
+        /* Screen Transition System */
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(18px) scale(0.97);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Survey Corps Glass / Steel Panel */
+        .aot-panel {
+            background: linear-gradient(165deg, rgba(24, 26, 32, 0.88) 0%, rgba(12, 13, 16, 0.94) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72),
+                        inset 0 1px 0 rgba(212, 175, 55, 0.22);
+        }
+
+        /* Aged Parchment Letter Surface */
+        .parchment-card {
+            background: linear-gradient(160deg, rgba(44, 36, 29, 0.92) 0%, rgba(25, 21, 18, 0.96) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.38);
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.75),
+                        inset 0 0 35px rgba(158, 27, 36, 0.14);
+        }
+
+        /* Primary Crimson/Gold CTA */
+        .aot-btn {
+            background: linear-gradient(135deg, #9e1b24 0%, #6b1017 100%);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            box-shadow: 0 8px 26px rgba(158, 27, 36, 0.45),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: all 0.22s ease;
+        }
+        .aot-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 32px rgba(214, 40, 57, 0.55);
+        }
+        .aot-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ==========================================
+           STAGE 1: ARROW -> HEART BURST ANIMATIONS
+           ========================================== */
+        .intro-stage {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            height: 290px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heart-target {
+            position: absolute;
+            top: 24px;
+            right: 26%;
+            width: 88px;
+            height: 88px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 22px rgba(214, 40, 57, 0.75));
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        .heart-target.pulse {
+            animation: heartBeat 1.3s ease-in-out infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .flying-arrow {
+            position: absolute;
+            bottom: 18px;
+            left: 10px;
+            width: 74px;
+            height: 74px;
+            transform: rotate(-38deg);
+            opacity: 0;
+            filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.75));
+            z-index: 5;
+        }
+
+        .flying-arrow.fly {
+            animation: arrowStrike 0.95s cubic-bezier(0.2, 0.85, 0.35, 1) forwards;
+        }
+
+        @keyframes arrowStrike {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) rotate(-38deg) scale(0.9);
+            }
+            78% {
+                opacity: 1;
+                transform: translate(168px, -148px) rotate(-38deg) scale(1.06);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(185px, -162px) rotate(-38deg) scale(0.8);
+            }
+        }
+
+        .heart-target.burst {
+            animation: heartShatter 0.45s ease-out forwards;
+        }
+
+        @keyframes heartShatter {
+            0% { transform: scale(1.25); opacity: 1; }
+            60% { transform: scale(1.7); opacity: 0.6; }
+            100% { transform: scale(0.1); opacity: 0; }
+        }
+
+        .reveal-banner {
+            opacity: 0;
+            transform: translateY(16px) scale(0.93);
+            transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-banner.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* ==========================================
+           STAGE 2: PIN LOCK STYLES
+           ========================================== */
+        .pin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            border: 2px solid rgba(212, 175, 55, 0.55);
+            background: transparent;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .pin-dot.filled {
+            background: linear-gradient(135deg, #d62839, #d4af37);
+            border-color: #d4af37;
+            transform: scale(1.2);
+            box-shadow: 0 0 14px rgba(214, 40, 57, 0.75);
+        }
+
+        @keyframes shakeErr {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+        .shake-error {
+            animation: shakeErr 0.45s ease-in-out;
+        }
+
+        .pin-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            transition: all 0.16s ease;
+            user-select: none;
+        }
+        .pin-btn:active {
+            transform: scale(0.92);
+            background: rgba(158, 27, 36, 0.4);
+            border-color: rgba(212, 175, 55, 0.7);
+        }
+
+        /* ==========================================
+           STAGE 3: CAKE & FLOATING EMBERS/BALLOONS
+           ========================================== */
+        .cake-wrap {
+            position: relative;
+            width: 210px;
+            height: 165px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            margin: 0.4rem auto 0.9rem;
+        }
+        .cake-plate {
+            width: 205px;
+            height: 12px;
+            background: linear-gradient(90deg, #3a2f26, #d4af37, #3a2f26);
+            border-radius: 50%;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
+        }
+        .cake-layer-bottom {
+            width: 164px;
+            height: 48px;
+            background: linear-gradient(180deg, #7c151d 0%, #460b10 100%);
+            border-radius: 10px 10px 4px 4px;
+            border-top: 4px solid #e6d5b8;
+            margin-bottom: -3px;
+        }
+        .cake-layer-top {
+            width: 122px;
+            height: 40px;
+            background: linear-gradient(180deg, #9e1b24 0%, #641016 100%);
+            border-radius: 10px 10px 4px 4px;
+            border-top: 4px solid #f5ebd6;
+            margin-bottom: -3px;
+        }
+        .candles {
+            display: flex;
+            gap: 16px;
+            margin-bottom: -2px;
+            z-index: 2;
+        }
+        .candle {
+            position: relative;
+            width: 8px;
+            height: 30px;
+            border-radius: 3px;
+            background: repeating-linear-gradient(-45deg, #d4af37, #d4af37 4px, #9e1b24 4px, #9e1b24 8px);
+        }
+        .flame {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 15px;
+            background: radial-gradient(ellipse at bottom, #fff 15%, #fcd34d 50%, #ea580c 95%);
+            border-radius: 50% 50% 35% 35%;
+            box-shadow: 0 0 12px #fbbf24, 0 0 22px #ea580c;
+            animation: flicker 0.85s ease-in-out infinite alternate;
+        }
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1) rotate(-3deg); }
+            100% { transform: translateX(-50%) scale(1.1, 0.94) rotate(3deg); }
+        }
+
+        .balloon {
+            position: fixed;
+            width: 28px;
+            height: 36px;
+            border-radius: 50% 50% 48% 48%;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 2;
+            animation: riseBalloon 9s linear infinite;
+        }
+        @keyframes riseBalloon {
+            0% { transform: translateY(105vh) translateX(0); opacity: 0; }
+            15% { opacity: 0.55; }
+            85% { opacity: 0.45; }
+            100% { transform: translateY(-15vh) translateX(18px); opacity: 0; }
+        }
+
+        /* Canvas Overlay for Shards, Embers & Confetti */
+        #fxCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 45;
+        }
+
+        /* Typewriter Cursor */
+        .typing-cursor::after {
+            content: '|';
+            color: #d4af37;
+            animation: blinkCursor 0.8s infinite;
+            margin-left: 2px;
+        }
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* Custom subtle scrollbar for letter on small screens */
+        .letter-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .letter-scroll::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.35);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <!-- Subtle Wings of Freedom Emblem Background -->
+    <div class="wings-watermark" aria-hidden="true">
+        <svg class="w-[78vw] max-w-[540px] h-auto text-[#d4af37]" viewBox="0 0 240 140" fill="currentColor">
+            <path d="M120 55 L95 102 L120 88 L145 102 Z" />
+            <path d="M112 52 C75 20, 32 18, 6 42 C34 40, 58 52, 76 74 C52 68, 30 74, 14 90 C44 84, 72 90, 98 112 Z" />
+            <path d="M128 52 C165 20, 208 18, 234 42 C206 40, 182 52, 164 74 C188 68, 210 74, 226 90 C196 84, 168 90, 142 112 Z" />
+        </svg>
+    </div>
+
+    <!-- Particle / Shard / Confetti Canvas -->
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- ===================================================== -->
+    <!-- STAGE 1: INTRO ARROW & HEART BURST SCREEN             -->
+    <!-- ===================================================== -->
+    <section id="screen-intro" class="screen active">
+        <div class="aot-panel w-full max-w-[390px] rounded-3xl p-6 text-center relative">
+            <p class="font-aot text-[10px] tracking-[0.28em] text-[#d4af37]/85 uppercase mb-2">
+                Survey Corps Dispatch
+            </p>
+
+            <div class="intro-stage">
+                <!-- Glowing Crimson Heart Target (Upper Area) -->
+                <div id="intro-heart" class="heart-target pulse" aria-hidden="true">
+                    <svg class="w-20 h-20 text-[#d62839]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+
+                <!-- Flying Arrow From Bottom-Left -->
+                <div id="intro-arrow" class="flying-arrow" aria-hidden="true">
+                    <svg class="w-full h-full text-[#d4af37]" viewBox="0 0 64 64" fill="none">
+                        <line x1="8" y1="56" x2="48" y2="16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                        <polygon points="56,8 37,13 51,27" fill="#d62839" stroke="#d4af37" stroke-width="1.5"/>
+                        <path d="M8 56 L18 54 L10 46 Z" fill="#d4af37"/>
+                    </svg>
+                </div>
+
+                <!-- Revealed Banner After Heart Burst -->
+                <div id="intro-reveal" class="reveal-banner z-10 px-3">
+                    <div class="inline-block px-3 py-0.5 rounded-full text-[10px] font-aot tracking-widest uppercase bg-[#9e1b24]/40 text-[#f3efe6] border border-[#d4af37]/50 mb-2">
+                        Target Struck • Dedicate Your Heart
+                    </div>
+                    <h1 class="font-aot text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-[#fff2cc] via-[#d4af37] to-[#e05a67] leading-snug">
+                        Happy Birthday<br>Tabassum
+                    </h1>
+                    <p class="text-xs text-[#efe5d1]/75 mt-2">
+                        A secret mission awaits behind the lock...
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 mt-3">
+                <button type="button" id="btn-replay-intro" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-[#d4af37]/30 text-[#efe5d1]/85 transition">
+                    Replay Strike
+                </button>
+                <button type="button" id="btn-to-pin" class="aot-btn px-6 py-2.5 rounded-xl text-xs font-aot font-bold tracking-wider uppercase text-[#fff5dc]">
+                    Enter Lock →
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- STAGE 2: 4-DIGIT PIN LOCK SCREEN (PIN: 1320)          -->
+    <!-- ===================================================== -->
+    <section id="screen-pin" class="screen">
+        <div class="aot-panel w-full max-w-[350px] rounded-3xl p-6 text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#9e1b24]/25 border border-[#d4af37]/45 flex items-center justify-center">
+                <svg class="w-6 h-6 text-[#d4af37]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+            </div>
+
+            <h2 class="font-aot text-xl font-bold text-[#fff3d1]">Passcode Gate</h2>
+            <p class="text-xs text-[#efe5d1]/70 mt-1 mb-4">Enter the 4-digit clearance code</p>
+
+            <!-- PIN Dots -->
+            <div id="pin-dots" class="flex items-center justify-center gap-4 mb-2">
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+            </div>
+
+            <p id="pin-status" class="text-[11px] text-[#d4af37]/90 h-4 mb-3 font-medium">Awaiting input</p>
+
+            <!-- Subtle Hint Toggle (OFF by default) -->
+            <div class="mb-4">
+                <button type="button" id="btn-toggle-hint" class="text-[10px] uppercase tracking-widest text-[#efe5d1]/55 hover:text-[#d4af37] underline underline-offset-4 transition">
+                    Show Hint
+                </button>
+                <p id="pin-hint-text" class="hidden text-[11px] text-[#d4af37] mt-1">
+                    Hint: 4-digit code set for Tabassum
+                </p>
+            </div>
+
+            <!-- Keypad -->
+            <div class="grid grid-cols-3 gap-2.5 max-w-[245px] mx-auto">
+                <button type="button" class="pin-btn h-13 py-3 rounded-xl text-lg font-semibold text-white" data-digit="1">1</button>
+                <button type="button" class="pin-btn h-13 py-3 rounded-xl text-lg font-semibold text-white" data-digit="2">2</button>
+                <button type="button" class="pin-btn h-13 py-3 rounded-xl text-lg font-semibold text-white" data-digit="3">3</button>
+                <button type="button" class="pin-btn h-13 py-3 rounded-xl text-lg font-semibold text-white" data-digit="4">4</button>
+                <button type="button" class="pin-btn h-13 py-3 rounded-xl text-lg font-semibold text-white" data-digit="5">5</button>
+                <button type="button" class="pin-btn h-13 py-3 rounded-xl text-lg font-semibold text-white" data-digit="6">6</button>
+                <button type="button" class="pin-btn h-13 py-3 rounded-xl text-lg font-semibold text-white" data-digit="7">7</button>
+                <button type="button" class="pin-btn h-13 py-3 rounded-xl text-lg font-semibold text-white" data-digit="8">8</button>
+                <button type="button" class="pin-btn h-13 py-3 rounded-xl text-lg font-semibold text-white" data-digit="9">9</button>
+                <button type="button" id="btn-pin-clear" class="pin-btn py-3 rounded-xl text-[11px] font-aot uppercase text-[#d4af37]">Clear</button>
+                <button type="button" class="pin-btn py-3 rounded-xl text-lg font-semibold text-white" data-digit="0">0</button>
+                <button type="button" id="btn-pin-back" class="pin-btn py-3 rounded-xl flex items-center justify-center text-[#efe5d1]/80" aria-label="Backspace">⌫</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- STAGE 3: AOT-STYLE CELEBRATION & CAKE SCREEN          -->
+    <!-- ===================================================== -->
+    <section id="screen-cake" class="screen">
+        <!-- Floating Balloons (injected lightly via JS or CSS) -->
+        <div class="balloon" style="left: 10%; background: linear-gradient(180deg, #d62839, #6b1017); animation-delay: 0s;"></div>
+        <div class="balloon" style="left: 82%; background: linear-gradient(180deg, #d4af37, #7c5c12); animation-delay: -3s;"></div>
+        <div class="balloon" style="left: 28%; background: linear-gradient(180deg, #9e1b24, #2a0a0e); animation-delay: -5.5s;"></div>
+
+        <div class="aot-panel w-full max-w-[380px] rounded-3xl p-6 text-center relative z-10">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-aot tracking-widest uppercase bg-[#9e1b24]/35 border border-[#d4af37]/45 text-[#f7e7b4] mb-2">
+                ⚔️ Wings of Freedom Celebration
+            </div>
+
+            <h2 class="font-aot text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#fff3d1] via-[#d4af37] to-[#e63946] leading-tight">
+                Happy Birthday Tabassum
+            </h2>
+            <p class="text-xs text-[#efe5d1]/75 mt-1">
+                Make a wish under the crimson sky ✨
+            </p>
+
+            <!-- CSS Animated Birthday Cake -->
+            <div class="cake-wrap" aria-label="Animated Birthday Cake">
+                <div class="candles">
+                    <div class="candle"><div class="flame"></div></div>
+                    <div class="candle"><div class="flame"></div></div>
+                    <div class="candle"><div class="flame"></div></div>
+                </div>
+                <div class="cake-layer-top"></div>
+                <div class="cake-layer-bottom"></div>
+                <div class="cake-plate"></div>
+            </div>
+
+            <p class="font-letter italic text-base text-[#f3e6ca]/90 mb-5">
+                “Beyond the walls of every ordinary day, may this year bring you peace and joy.”
+            </p>
+
+            <button type="button" id="btn-to-letter" class="aot-btn w-full py-3.5 rounded-2xl font-aot text-sm font-bold tracking-wider uppercase text-[#fff6df]">
+                Next →
+            </button>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- STAGE 4: PHOTO + TYPEWRITER LETTER SCREEN             -->
+    <!-- ===================================================== -->
+    <section id="screen-letter" class="screen">
+        <div class="parchment-card w-full max-w-[430px] max-h-[92dvh] rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
+            <!-- Embedded Photo 20673.png (Base64 placeholder-ready with fallback) -->
+            <div class="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border border-[#d4af37]/45 bg-black/60 shrink-0">
+                <img
+                    id="memory-photo"
+                    src="20673.png"
+                    alt="Birthday memories for Tabassum"
+                    class="w-full h-full object-cover object-center"
+                    onerror="this.onerror=null; this.src='https://placehold.co/800x450/14161b/d4af37?text=20673.png+%E2%80%A2+Tabassum';"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#191512] via-transparent to-transparent"></div>
+                <span class="absolute bottom-2.5 left-3 font-aot text-[10px] tracking-widest uppercase text-[#f5e5b8] bg-black/60 px-2.5 py-0.5 rounded-full border border-[#d4af37]/35">
+                    Memory Archive • 20673
+                </span>
+            </div>
+
+            <!-- Typewriter Parchment Letter Body -->
+            <div id="letter-box" class="letter-scroll overflow-y-auto pr-1 flex-1 min-h-[165px] max-h-[38dvh] space-y-2.5">
+                <!-- Paragraphs are typed dynamically line-by-line -->
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center justify-between gap-2.5 pt-2 border-t border-[#d4af37]/20 shrink-0">
+                <button type="button" id="btn-skip-letter" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-[#d4af37]/30 text-[#efe5d1]/85 transition">
+                    Skip / Show All
+                </button>
+                <button type="button" id="btn-to-final" class="aot-btn px-6 py-2.5 rounded-xl font-aot text-xs font-bold tracking-wider uppercase text-[#fff6df]">
+                    Next →
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- STAGE 5: FINAL DEEP MESSAGE SCREEN                    -->
+    <!-- ===================================================== -->
+    <section id="screen-final" class="screen">
+        <div class="aot-panel w-full max-w-[395px] rounded-3xl p-6 sm:p-7 text-center">
+            <div class="text-2xl mb-2">🐼❤️‍🩹</div>
+            <p class="font-aot text-[10px] tracking-[0.25em] uppercase text-[#d4af37]/85 mb-3">
+                Final Transmission
+            </p>
+
+            <blockquote class="font-letter text-xl sm:text-2xl leading-relaxed text-[#f7eedc] italic mb-5">
+                “Mere har gusse aur har galti ke baad bhi tumne mujhe chhoda nahi, bas tumhe khone ka dar hai—Happy Birthday panda 🐼🥺💋”
+            </blockquote>
+
+            <div class="py-4 px-4 rounded-2xl bg-[#9e1b24]/25 border border-[#d4af37]/50 mb-6">
+                <p class="font-aot text-lg sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#fff3d1] via-[#d4af37] to-[#ff6b78] leading-snug">
+                    Very Very Happy Birthday My Dear Love
+                </p>
+            </div>
+
+            <button type="button" id="btn-replay-all" class="aot-btn w-full py-3.5 rounded-2xl font-aot text-xs font-bold tracking-widest uppercase text-[#fff6df]">
+                Replay Surprise
+            </button>
+        </div>
+    </section>
+
+    <script>
+        // =====================================================
+        // CONFIGURATION & EXACT LETTER CONTENT
+        // =====================================================
+        const CORRECT_PIN = "1320";
+
+        // Replace `src` of #memory-photo with a `data:image/png;base64,...` URI if hosting offline without `20673.png` alongside this HTML file.
+        const LETTER_LINES = [
+            "Dear Tabassum🐼🐼,",
+            "Aaj jab main yeh likhne baitha hoon na, toh dil ke andar ek ajeeb si khamoshi aur shukr dono hain. Jab hum mile the, tab kahan pata tha ki ek simple si friendship, best friends, aur phir relationship tak ka safar meri zindagi ka sabse keemti hissa ban jayega. Main shuru mein utna achha nahi tha, par tumne mujhe samjhaya ki rishta aur pyaar actually kya hota hai. Jab main toot jaata tha ya apni uljhanon mein khoya rehta tha, tumne mujhe woh emotional support diya jo maine khud ko bhi kabhi nahi diya.❤️‍🩹🫳🫴",
+            "Maine bahut baar tumpe gussa kiya, bina soche kuch bol diya, par tumne mujhe kabhi chhoda nahi. Har galti ke baad tum wahi ruki, aur har baar mujhe wapas kheench kar apna banaya. Main tumse genuinely bahut pyaar karta hoon, aur sabse bada dar bas tumhe khone ka hai.",
+            "Tum meri har kamzori ke beech meri sabse badi taqat ho— very very happy birthday my dear love ❤."
+        ];
+
+        // Screen elements
+        const screens = {
+            intro: document.getElementById("screen-intro"),
+            pin: document.getElementById("screen-pin"),
+            cake: document.getElementById("screen-cake"),
+            letter: document.getElementById("screen-letter"),
+            final: document.getElementById("screen-final")
+        };
+
+        function switchScreen(name) {
+            Object.values(screens).forEach(el => el.classList.remove("active"));
+            screens[name].classList.add("active");
+        }
+
+        // =====================================================
+        // CANVAS PARTICLE ENGINE (SHARDS, EMBERS & CONFETTI)
+        // =====================================================
+        const canvas = document.getElementById("fxCanvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+        let rafId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function spawnBurst(x, y, count = 65, colors = ["#d62839", "#d4af37", "#fff3d1", "#9e1b24"]) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8 + 2.5;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2,
+                    size: Math.random() * 7 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.25,
+                    gravity: 0.16,
+                    alpha: 1,
+                    shard: Math.random() > 0.45
+                });
+            }
+            if (!rafId) loopParticles();
+        }
+
+        function loopParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vRot;
+                p.alpha -= 0.014;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                if (p.shard) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, -p.size);
+                    ctx.lineTo(p.size * 0.7, p.size * 0.6);
+                    ctx.lineTo(-p.size * 0.7, p.size * 0.4);
+                    ctx.closePath();
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                }
+                ctx.restore();
+            }
+            rafId = particles.length ? requestAnimationFrame(loopParticles) : null;
+        }
+
+        // =====================================================
+        // STAGE 1: INTRO ARROW & HEART BURST
+        // =====================================================
+        const introHeart = document.getElementById("intro-heart");
+        const introArrow = document.getElementById("intro-arrow");
+        const introReveal = document.getElementById("intro-reveal");
+        let introTimer = null;
+
+        function playIntroAnimation() {
+            clearTimeout(introTimer);
+            introHeart.classList.remove("burst");
+            introHeart.classList.add("pulse");
+            introHeart.style.opacity = "1";
+            introArrow.classList.remove("fly");
+            introReveal.classList.remove("show");
+
+            // Trigger reflow before flying arrow
+            void introArrow.offsetWidth;
+            introArrow.classList.add("fly");
+
+            introTimer = setTimeout(() => {
+                introHeart.classList.remove("pulse");
+                introHeart.classList.add("burst");
+                const rect = introHeart.getBoundingClientRect();
+                spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 80);
+
+                setTimeout(() => {
+                    introReveal.classList.add("show");
+                }, 260);
+            }, 880);
+        }
+
+        document.getElementById("btn-replay-intro").addEventListener("click", playIntroAnimation);
+        document.getElementById("btn-to-pin").addEventListener("click", () => {
+            clearTimeout(introTimer);
+            resetPinState();
+            switchScreen("pin");
+        });
+
+        // =====================================================
+        // STAGE 2: 4-DIGIT PIN LOCK (1320)
+        // =====================================================
+        let enteredPin = "";
+        let pinLocked = false;
+        const pinDots = document.querySelectorAll(".pin-dot");
+        const pinDotsWrap = document.getElementById("pin-dots");
+        const pinStatus = document.getElementById("pin-status");
+        const pinHintText = document.getElementById("pin-hint-text");
+
+        function renderPinDots() {
+            pinDots.forEach((dot, idx) => dot.classList.toggle("filled", idx < enteredPin.length));
+        }
+
+        function resetPinState() {
+            enteredPin = "";
+            pinLocked = false;
+            renderPinDots();
+            pinStatus.textContent = "Awaiting input";
+            pinStatus.className = "text-[11px] text-[#d4af37]/90 h-4 mb-3 font-medium";
+            pinHintText.classList.add("hidden");
+        }
+
+        function pressDigit(digit) {
+            if (pinLocked || enteredPin.length >= 4) return;
+            enteredPin += digit;
+            renderPinDots();
+
+            if (enteredPin.length === 4) {
+                if (enteredPin === CORRECT_PIN) {
+                    pinLocked = true;
+                    pinStatus.textContent = "Access Granted • Opening Celebration";
+                    pinStatus.className = "text-[11px] text-emerald-300 h-4 mb-3 font-medium";
+                    spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 95);
+                    setTimeout(() => {
+                        switchScreen("cake");
+                        spawnBurst(window.innerWidth / 2, window.innerHeight * 0.35, 55);
+                    }, 650);
+                } else {
+                    pinDotsWrap.classList.add("shake-error");
+                    pinStatus.textContent = "Incorrect code — try again";
+                    pinStatus.className = "text-[11px] text-rose-400 h-4 mb-3 font-medium";
+                    setTimeout(() => {
+                        pinDotsWrap.classList.remove("shake-error");
+                        enteredPin = "";
+                        renderPinDots();
+                    }, 480);
+                }
+            }
+        }
+
+        document.querySelectorAll("[data-digit]").forEach(btn => {
+            btn.addEventListener("click", () => pressDigit(btn.dataset.digit));
+        });
+
+        document.getElementById("btn-pin-clear").addEventListener("click", () => {
+            if (pinLocked) return;
+            enteredPin = "";
+            renderPinDots();
+            pinStatus.textContent = "Cleared";
+        });
+
+        document.getElementById("btn-pin-back").addEventListener("click", () => {
+            if (pinLocked || !enteredPin.length) return;
+            enteredPin = enteredPin.slice(0, -1);
+            renderPinDots();
+        });
+
+        document.getElementById("btn-toggle-hint").addEventListener("click", () => {
+            pinHintText.classList.toggle("hidden");
+        });
+
+        // =====================================================
+        // STAGE 3 -> STAGE 4: TYPEWRITER LETTER
+        // =====================================================
+        const letterBox = document.getElementById("letter-box");
+        let typingCancelled = false;
+
+        function renderFullLetter() {
+            typingCancelled = true;
+            letterBox.innerHTML = "";
+            LETTER_LINES.forEach((line, idx) => {
+                const p = document.createElement("p");
+                p.className = idx === 0
+                    ? "font-letter text-xl font-semibold text-[#f7e7b4]"
+                    : "font-letter text-[17px] leading-relaxed text-[#efe5d1]";
+                p.textContent = line;
+                letterBox.appendChild(p);
+            });
+        }
+
+        async function startTypewriterLetter() {
+            typingCancelled = false;
+            letterBox.innerHTML = "";
+
+            for (let lineIdx = 0; lineIdx < LETTER_LINES.length; lineIdx++) {
+                if (typingCancelled) return;
+                const lineText = LETTER_LINES[lineIdx];
+                const p = document.createElement("p");
+                p.className = (lineIdx === 0
+                    ? "font-letter text-xl font-semibold text-[#f7e7b4] "
+                    : "font-letter text-[17px] leading-relaxed text-[#efe5d1] ") + "typing-cursor";
+                letterBox.appendChild(p);
+
+                const chars = Array.from(lineText);
+                for (let c = 0; c < chars.length; c++) {
+                    if (typingCancelled) return;
+                    p.textContent += chars[c];
+                    letterBox.scrollTop = letterBox.scrollHeight;
+                    await new Promise(r => setTimeout(r, lineIdx === 0 ? 32 : 16));
+                }
+                p.classList.remove("typing-cursor");
+                await new Promise(r => setTimeout(r, 240));
+            }
+        }
+
+        document.getElementById("btn-to-letter").addEventListener("click", () => {
+            switchScreen("letter");
+            startTypewriterLetter();
+        });
+
+        document.getElementById("btn-skip-letter").addEventListener("click", renderFullLetter);
+
+        // =====================================================
+        // STAGE 4 -> STAGE 5 -> REPLAY ALL
+        // =====================================================
+        document.getElementById("btn-to-final").addEventListener("click", () => {
+            typingCancelled = true;
+            switchScreen("final");
+            spawnBurst(window.innerWidth / 2, window.innerHeight * 0.4, 70);
+        });
+
+        document.getElementById("btn-replay-all").addEventListener("click", () => {
+            typingCancelled = true;
+            resetPinState();
+            switchScreen("intro");
+            playIntroAnimation();
+        });
+
+        // Start Intro Strike on Load
+        window.addEventListener("load", () => {
+            playIntroAnimation();
+        });
+    </script>
+</body>
+</html>
